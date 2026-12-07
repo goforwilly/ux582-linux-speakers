@@ -1,0 +1,40 @@
+Subject: [PATCH] ALSA: hda: cs35l41: Add support for ASUS ZenBook Pro Duo UX582ZM (10431A8F)
+
+The UX582ZM has two CS35L41 amps on SPI with no _DSD in ACPI, so both
+fail to probe with "Platform not supported". The Realtek quirk for this
+SSID (ALC245_FIXUP_CS35L41_SPI_2) already exists.
+
+Note the order of the GPIOs in the amp's _CRS: GpioIo[0] (pin 0x17) is
+the chip select of the second amp and GpioIo[1] (pin 0x131) is the
+shared reset; GpioIo[2] (0x12E) is speaker ID. Reading DEVID (0x35a40)
+from the second amp only works with pin 0x17 driven low, and driving
+pin 0x131 low silences both amps.
+
+Tested on kernel 7.2.15: both amps bind, load the 10431a8f
+spk-prot firmware and calibration, and play left/right correctly.
+
+Signed-off-by: <your name> <your email>
+---
+--- a/sound/hda/codecs/side-codecs/cs35l41_hda_property.c
++++ b/sound/hda/codecs/side-codecs/cs35l41_hda_property.c
+@@ -105,6 +105,12 @@
+ 	{ "10431863", 2, INTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 1, 2, 0, 1000, 4500, 24 },
+ 	{ "104318D3", 2, EXTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 0, 1, -1, 0, 0, 0 },
+ 	{ "10431A83", 2, INTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 0, 1, -1, 1000, 4500, 24 },
++	/*
++	 * ASUS ZenBook Pro Duo UX582ZM: GpioIo[0] (pin 0x17) is amp 1 chip select,
++	 * GpioIo[1] (pin 0x131) is the shared reset, GpioIo[2] is speaker ID.
++	 * Confirmed by reading DEVID from both amps.
++	 */
++	{ "10431A8F", 2, INTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 1, 2, 0, 1000, 4500, 24 },
+ 	{ "10431B93", 2, INTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 1, 2, 0, 1000, 4500, 24 },
+ 	{ "10431C9F", 2, INTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 1, 2, 0, 1000, 4500, 24 },
+ 	{ "10431CAF", 2, INTERNAL, { CS35L41_LEFT, CS35L41_RIGHT, 0, 0 }, 1, 2, 0, 1000, 4500, 24 },
+@@ -532,6 +538,7 @@
+ 	{ "CSC3551", "104318D3", generic_dsd_config },
+ 	{ "CSC3551", "10431A63", missing_speaker_id_gpio2 },
+ 	{ "CSC3551", "10431A83", generic_dsd_config },
++	{ "CSC3551", "10431A8F", generic_dsd_config },
+ 	{ "CSC3551", "10431B93", generic_dsd_config },
+ 	{ "CSC3551", "10431C9F", generic_dsd_config },
+ 	{ "CSC3551", "10431CAF", generic_dsd_config },

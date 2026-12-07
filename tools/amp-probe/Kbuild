@@ -1,0 +1,1 @@
+obj-m += ux582_amp_probe.o
