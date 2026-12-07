@@ -43,7 +43,7 @@ The fix is one entry in the driver's property table:
 You need `dkms`, `make`, and headers for your running kernel (for example `sudo apt install dkms build-essential linux-headers-$(uname -r)`). Secure Boot must be off, or you must sign the module yourself.
 
 ```bash
-git clone https://github.com/willykerns/ux582-linux-speakers.git
+git clone https://github.com/goforwilly/ux582-linux-speakers.git
 cd ux582-linux-speakers
 sudo ./install.sh
 ```
